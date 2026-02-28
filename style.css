@@ -1,0 +1,164 @@
+:root{
+  --instability: 0;
+  --bg: #0e0e10;
+  --fg: #ffffff;
+  --muted: rgba(255,255,255,.75);
+  --line: rgba(255,255,255,.14);
+  --shadow: 0 24px 80px rgba(0,0,0,.65);
+}
+
+*{ box-sizing: border-box; }
+html, body { height: 100%; }
+
+body{
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  background:
+    radial-gradient(1200px 900px at 15% 10%, rgba(255,255,255,.06), transparent 60%),
+    radial-gradient(900px 700px at 80% 30%, rgba(255,255,255,.04), transparent 55%),
+    var(--bg);
+  color: var(--fg);
+  overflow: hidden; /* scroll dans #stage */
+}
+
+/* Zone scrollable */
+.wrap{
+  width: min(1100px, calc(100% - 56px));
+  margin: 0 auto;
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 64px 0 140px;
+}
+
+/* Longueur de scroll interne (pour que l’instabilité monte bien) */
+.wrap::after{
+  content:"";
+  display:block;
+  height: 260vh;
+}
+
+/* Typo */
+h1{
+  margin: 0 0 10px;
+  font-size: clamp(36px, 4.5vw, 64px);
+  letter-spacing: calc(-0.8px + var(--instability) * -1.4px);
+  line-height: 1.02;
+  transform: scaleY(calc(1 - var(--instability) * 0.12));
+  transform-origin: left top;
+}
+
+p{
+  margin: 0 0 18px;
+  color: var(--muted);
+  line-height: calc(1.55 - var(--instability) * 0.55);
+}
+
+/* Conteneur des cartes */
+.grid{
+  position: relative; /* pour permettre le mode absolute */
+  width: 100%;
+  margin-top: 18px;
+
+  /* état stable au départ : une vraie grille */
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+
+  transition: filter 200ms ease;
+  filter: blur(calc(var(--instability) * 0.2px));
+}
+
+/* CARTES */
+.card{
+  position: relative;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+  box-shadow: var(--shadow);
+  overflow: hidden;
+
+  /* texte qui se compresse progressivement */
+  letter-spacing: calc(var(--instability) * -1.2px);
+  word-spacing: calc(var(--instability) * -6px);
+
+  /* petit malaise dès le début */
+  transform: rotate(calc(var(--instability) * -2deg));
+  filter: blur(calc(var(--instability) * 0.6px)) contrast(calc(1 + var(--instability) * 0.25));
+  opacity: calc(1 - var(--instability) * 0.18);
+  transition: transform 140ms linear, filter 140ms linear, opacity 140ms linear;
+}
+
+/* Halo interne (bruit visuel) */
+.card::before{
+  content:"";
+  position:absolute;
+  inset:-60px;
+  background:
+    radial-gradient(560px 260px at 20% 20%, rgba(255,255,255,.15), transparent 60%),
+    radial-gradient(420px 260px at 80% 30%, rgba(255,255,255,.10), transparent 55%);
+  opacity: calc(.10 + var(--instability) * .70);
+  transform: translate(
+    calc(var(--instability) * 70px),
+    calc(var(--instability) * -40px)
+  );
+  mix-blend-mode: overlay;
+  pointer-events:none;
+}
+
+/* Fragment */
+.fragment{
+  margin-top: 22px;
+  max-width: 70ch;
+  color: rgba(255,255,255,.86);
+  opacity: .92;
+  letter-spacing: calc(var(--instability) * -0.9px);
+}
+
+/* ---------- MODE CHAOS (activé par JS) ---------- */
+/* Quand chaos est actif, la grille devient un “terrain”, les cartes se superposent */
+body.chaos .grid{
+  display: block;     /* on sort du layout grid */
+  height: 62vh;       /* surface de collision */
+  margin-top: 28px;
+}
+
+/* Les cartes passent en ABSOLU et se mélangent */
+body.chaos .card{
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(760px, 92%);
+  transform:
+    translate(calc(-50% + var(--dx)), calc(-50% + var(--dy)))
+    rotate(var(--rot))
+    skewX(var(--skx))
+    skewY(var(--sky))
+    scale(var(--sc));
+
+  z-index: var(--z);
+  border-radius: calc(14px - var(--instability) * 6px);
+
+  /* lisibilité qui se dégrade franchement */
+  filter:
+    blur(calc(var(--instability) * 2.6px))
+    contrast(calc(1 + var(--instability) * 0.35))
+    saturate(calc(1 + var(--instability) * 0.20));
+  opacity: calc(1 - var(--instability) * 0.22);
+
+  /* plus “entremêlé” */
+  mix-blend-mode: screen;
+}
+
+/* Chaos encore plus intense sur la typo */
+body.chaos .card{
+  line-height: calc(1.35 - var(--instability) * 0.55);
+  letter-spacing: calc(var(--instability) * -2.2px);
+  word-spacing: calc(var(--instability) * -10px);
+}
+
+/* Responsive */
+@media (max-width: 860px){
+  .wrap{ width: min(1100px, calc(100% - 34px)); }
+}
